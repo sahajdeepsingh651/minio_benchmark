@@ -1,0 +1,5 @@
+ numpy>=2.3,<3                                            
+   pandas>=2.3,<3                                           
+   sentence-transformers>=5.1,<6                            
+   faiss-cpu>=1.5,<2                                        
+   minio>=7.2,<8                                            

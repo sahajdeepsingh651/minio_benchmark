@@ -1,0 +1,6 @@
+.aider*
+myenv/
+.minio.sys/
+docs/
+**/__pycache__/
+
