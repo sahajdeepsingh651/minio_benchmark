@@ -133,5 +133,7 @@ def main():
         index, embeddings, qps_levels=[50, 100, 200], k=TOP_K
     )
     print("Spike curve:", spike_results)
+
+
 if __name__ == "__main__":
     main()
