@@ -91,12 +91,14 @@ def main():
     print("\n--- Running Benchmarks ---")
 
     # Object throughput
-    up_rate, down_rate = measure_object_throughput(
+    tp = measure_object_throughput(
         minio_client,
         THROUGHPUT_TOTAL_SIZE_GB,
         THROUGHPUT_OBJECT_SIZE_MB,
         THROUGHPUT_PREFIX,
     )
+    up_rate = tp["upload_MBps"]
+    down_rate = tp["download_MBps"]
     print(
         f"Throughput - Upload: {up_rate / 1e6:.2f} MB/s | "
         f"Download: {down_rate / 1e6:.2f} MB/s"
