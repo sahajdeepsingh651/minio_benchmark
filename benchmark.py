@@ -112,36 +112,26 @@ def main():
     # Metadata filter
     filter_results = measure_metadata_filter(index, embeddings)
     print("Metadata filter:", filter_results)
-    #
-    # # Tenant isolation
-    # tenant_results = measure_tenant_isolation(
-    #     index, embeddings, tenants=2, qps=10, duration_sec=5, k=TOP_K
-    # )
-    # print("Tenant isolation:", tenant_results)
-    #
 
-    # Tenant isolation (pass a ctor, not an in
+    # -----------------------
+    # Tenant isolation
+    # -----------------------
+    tenant_results = measure_tenant_isolation(
+        lambda: VectorIndex(dim=EMBED_DIM, use_cosine=USE_COSINE),
+        embeddings,
+        tenants=2,
+        qps=10,
+        duration_sec=5,
+        k=TOP_K,
+    )
+    print("Tenant isolation:", tenant_results)
 
-
-tenant_results = measure_tenant_isolation(
-    lambda: VectorIndex(dim=EMBED_DIM, use_cosine=USE_COSINE),
-    embeddings,
-    tenants=2,
-    qps=10,
-    duration_sec=5,
-    k=TOP_K,
-)
-#
-# # Spike load
-# spike_results = measure_spike_curve(
-#     index, embeddings, qps_levels=[50, 100, 200], duration_sec=5, k=TOP_K
-# )
-# print("Spike curve:", spike_results)
-#
-#
-
-spike_results = measure_spike_curve(
-    index, embeddings, qps_levels=[50, 100, 200], k=TOP_K
-)
+    # -----------------------
+    # Spike curve
+    # -----------------------
+    spike_results = measure_spike_curve(
+        index, embeddings, qps_levels=[50, 100, 200], k=TOP_K
+    )
+    print("Spike curve:", spike_results)
 if __name__ == "__main__":
     main()
