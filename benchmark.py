@@ -17,7 +17,7 @@ from config import (
     USE_RANDOM_EMBEDDINGS,
 )
 from dataset_loader import load_texts
-from index_wrapper.faiss_wrapper import FaissHNSWWrap
+from index_wrapper.vector_index import VectorIndex
 from metrics import (
     measure_index_build_time,
     measure_metadata_filter,
@@ -52,16 +52,26 @@ def main():
         )
     print(f"Embeddings shape: {embeddings.shape}")
 
+    # # -----------------------
+    # # Step 3: Build index
+    # # -----------------------
+    # index = FaissHNSWWrap(dim=EMBED_DIM, use_cosine=USE_COSINE)
+    # build_time, mem_used = measure_index_build_time(
+    #     lambda: FaissHNSWWrap(dim=EMBED_DIM, use_cosine=USE_COSINE), embeddings
+    # )
+    # print(f"Index built in {build_time:.2f}s using {mem_used / 1e6:.1f} MB")
+    #
+    # # -----------------------
+    # Step 3: Build index (using VectorIndex)
     # -----------------------
-    # Step 3: Build index
-    # -----------------------
-    index = FaissHNSWWrap(dim=EMBED_DIM, use_cosine=USE_COSINE)
-    build_time, mem_used = measure_index_build_time(
-        lambda: FaissHNSWWrap(dim=EMBED_DIM, use_cosine=USE_COSINE), embeddings
+    index = VectorIndex(dim=EMBED_DIM, use_cosine=USE_COSINE)
+    build_time = measure_index_build_time(
+        lambda: VectorIndex(dim=EMBED_DIM, use_cosine=USE_COSINE),
+        embeddings,
+        metadata=None,
     )
-    print(f"Index built in {build_time:.2f}s using {mem_used / 1e6:.1f} MB")
+    print(f"Index built in {build_time:.2f}s")
 
-    # -----------------------
     # Step 4: Init MinIO client
     # -----------------------
     minio_client = MinIOClient(
@@ -93,29 +103,45 @@ def main():
     print(f"Consistency success: {consistency['success_rate']:.2f}")
 
     # Scalability
+
     scal_results = measure_scalability(
-        lambda: FaissHNSWWrap(dim=EMBED_DIM, use_cosine=USE_COSINE),
+        lambda: VectorIndex(dim=EMBED_DIM, use_cosine=USE_COSINE),
         embeddings,
         [1000, 5000, 10000],
     )
-    print("Scalability:", scal_results)
-
     # Metadata filter
     filter_results = measure_metadata_filter(index, embeddings)
     print("Metadata filter:", filter_results)
+    #
+    # # Tenant isolation
+    # tenant_results = measure_tenant_isolation(
+    #     index, embeddings, tenants=2, qps=10, duration_sec=5, k=TOP_K
+    # )
+    # print("Tenant isolation:", tenant_results)
+    #
 
-    # Tenant isolation
-    tenant_results = measure_tenant_isolation(
-        index, embeddings, tenants=2, qps=10, duration_sec=5, k=TOP_K
-    )
-    print("Tenant isolation:", tenant_results)
-
-    # Spike load
-    spike_results = measure_spike_curve(
-        index, embeddings, qps_levels=[50, 100, 200], duration_sec=5, k=TOP_K
-    )
-    print("Spike curve:", spike_results)
+    # Tenant isolation (pass a ctor, not an in
 
 
+tenant_results = measure_tenant_isolation(
+    lambda: VectorIndex(dim=EMBED_DIM, use_cosine=USE_COSINE),
+    embeddings,
+    tenants=2,
+    qps=10,
+    duration_sec=5,
+    k=TOP_K,
+)
+#
+# # Spike load
+# spike_results = measure_spike_curve(
+#     index, embeddings, qps_levels=[50, 100, 200], duration_sec=5, k=TOP_K
+# )
+# print("Spike curve:", spike_results)
+#
+#
+
+spike_results = measure_spike_curve(
+    index, embeddings, qps_levels=[50, 100, 200], k=TOP_K
+)
 if __name__ == "__main__":
     main()
