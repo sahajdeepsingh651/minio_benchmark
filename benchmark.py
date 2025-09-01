@@ -1,4 +1,5 @@
 import numpy as np
+import time
 from sentence_transformers import SentenceTransformer
 
 from config import (
@@ -68,11 +69,9 @@ def main():
     # Step 3: Build index (using VectorIndex)
     # -----------------------
     index = VectorIndex(dim=EMBED_DIM, use_cosine=USE_COSINE)
-    build_time = measure_index_build_time(
-        lambda: VectorIndex(dim=EMBED_DIM, use_cosine=USE_COSINE),
-        embeddings,
-        metadata=None,
-    )
+    t0 = time.time()
+    index.build(embeddings, metadata=None)
+    build_time = time.time() - t0
     print(f"Index built in {build_time:.2f}s")
 
     # Step 4: Init MinIO client
