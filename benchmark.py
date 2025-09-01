@@ -12,12 +12,12 @@ from config import (
     MINIO_SECRET_KEY,
     MINIO_SECURE,
     TEXT_COLUMN,
+    THROUGHPUT_OBJECT_SIZE_MB,
+    THROUGHPUT_PREFIX,
+    THROUGHPUT_TOTAL_SIZE_GB,
     TOP_K,
     USE_COSINE,
     USE_RANDOM_EMBEDDINGS,
-    THROUGHPUT_TOTAL_SIZE_GB,
-    THROUGHPUT_OBJECT_SIZE_MB,
-    THROUGHPUT_PREFIX,
 )
 from dataset_loader import load_texts
 from index_wrapper.vector_index import VectorIndex
@@ -99,10 +99,7 @@ def main():
     )
     up_rate = tp["upload_MBps"]
     down_rate = tp["download_MBps"]
-    print(
-        f"Throughput - Upload: {up_rate / 1e6:.2f} MB/s | "
-        f"Download: {down_rate / 1e6:.2f} MB/s"
-    )
+    print(f"Throughput - Upload: {up_rate} MB/s | Download: {down_rate} MB/s")
 
     # Query latency
     latency = measure_query_latency(index, embeddings, k=TOP_K)
