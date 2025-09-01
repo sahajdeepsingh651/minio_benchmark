@@ -15,6 +15,9 @@ from config import (
     TOP_K,
     USE_COSINE,
     USE_RANDOM_EMBEDDINGS,
+    THROUGHPUT_TOTAL_SIZE_GB,
+    THROUGHPUT_OBJECT_SIZE_MB,
+    THROUGHPUT_PREFIX,
 )
 from dataset_loader import load_texts
 from index_wrapper.vector_index import VectorIndex
@@ -88,10 +91,15 @@ def main():
     print("\n--- Running Benchmarks ---")
 
     # Object throughput
-    up_rate, down_rate = measure_object_throughput(minio_client)
+    up_rate, down_rate = measure_object_throughput(
+        minio_client,
+        THROUGHPUT_TOTAL_SIZE_GB,
+        THROUGHPUT_OBJECT_SIZE_MB,
+        THROUGHPUT_PREFIX,
+    )
     print(
-        f"Throughput - Upload: {up_rate / 1e6:.2f} MB/s | Download: {
-            down_rate / 1e6:.2f} MB/s"
+        f"Throughput - Upload: {up_rate / 1e6:.2f} MB/s | "
+        f"Download: {down_rate / 1e6:.2f} MB/s"
     )
 
     # Query latency
