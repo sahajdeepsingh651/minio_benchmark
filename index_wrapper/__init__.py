@@ -1,3 +1,8 @@
-from .faiss_wrapper import FaissHNSWWrap
+from .factory import IndexFactory
+from .vector_index import VectorIndex
 
-__all__ = ["FaissHNSWWrap"]
+__all__ = [
+    "VectorIndex",
+    "IndexFactory",
+]
+
