@@ -19,7 +19,7 @@ DATA_LIMIT = (
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 EMBED_DIM = 384  # all-MiniLM-L6-v2 = 384
 # True to bypass model for quick dry runs ,for checking throughtput of uploading ,we dont need real Embeddings vector from the model ,we have generated random vectors of fixed Embeddings dimension(EMBED_DIM)
-USE_RANDOM_EMBEDDINGS = False
+USE_RANDOM_EMBEDDINGS = True
 
 # Index
 USE_COSINE = True  # if True, do cosine; else L2
